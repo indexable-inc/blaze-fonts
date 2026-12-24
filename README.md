@@ -1,6 +1,6 @@
 # Blaze Mono
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="specimen-dark.png"><img alt="Blaze Mono in five weights" src="specimen-light.png"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="specimen-dark.png"><img alt="Blaze Mono in five weights, its joined signs, all letters, and some code" src="specimen-light.png"></picture>
 
 The monospace font of [Blaze](https://github.com/indexable-inc/blaze). Five weights, made for reading code: Light, Regular, Medium, SemiBold and Bold.
 
