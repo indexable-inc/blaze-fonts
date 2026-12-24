@@ -1,13 +1,14 @@
 """Draws one weight of Blaze Mono. Letters are strokes on a grid 570 wide, squeezed to 532 at the end.
 
-python build.py Bold      or all of them:  python build.py
+python build.py              all weights, into fonts/
+python build.py Bold DIR     one weight, into DIR (all DIR for all of them)
 """
 import os, sys
 os.environ['SOURCE_DATE_EPOCH'] = '1766448000'  # the same bytes on every run
 WEIGHTS = {'Light': (300, .72), 'Regular': (400, 1), 'Medium': (500, 1.17), 'SemiBold': (600, 1.37), 'Bold': (700, 1.58)}
-if len(sys.argv) < 2:
+if len(sys.argv) < 2 or sys.argv[1] == 'all':
     from subprocess import Popen
-    sys.exit(max(p.wait() for p in [Popen([sys.executable, __file__, n]) for n in WEIGHTS]))
+    sys.exit(max(p.wait() for p in [Popen([sys.executable, __file__, n, *sys.argv[2:]]) for n in WEIGHTS]))
 STYLE = sys.argv[1]
 CLASS, GRADE = WEIGHTS[STYLE]
 from fontTools.fontBuilder import FontBuilder
@@ -445,12 +446,13 @@ def smooth(f):
         g.coordinates=GlyphCoordinates(out); g.flags=array('B',of); g.endPtsOfContours=oe; g.recalcBounds(G)
 
 smooth(font.font)
-os.makedirs('fonts',exist_ok=True)
+OUT=sys.argv[2] if len(sys.argv)>2 else 'fonts'
+os.makedirs(OUT,exist_ok=True)
 font.font.recalcTimestamp=False
 font.font['head'].created=font.font['head'].modified=3849292800
-font.font.flavor='woff2';font.save(f'fonts/BlazeMono-{STYLE}.woff2')
+font.font.flavor='woff2';font.save(f'{OUT}/BlazeMono-{STYLE}.woff2')
 font.font.flavor=None
 # Terminals and editors must not see the private characters that hold the joined operators
 for table in font.font['cmap'].tables:
     table.cmap={k:v for k,v in table.cmap.items() if not 0xe000<=k<=0xe01f and not 0xe100<=k<=0xe140 and k!=0x25cf}
-font.save(f'fonts/BlazeMono-{STYLE}.ttf')
+font.save(f'{OUT}/BlazeMono-{STYLE}.ttf')

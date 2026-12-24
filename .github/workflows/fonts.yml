@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv run --with-requirements requirements.txt python build.py
+      - run: uv run --with-requirements requirements.txt python build.py all /tmp/built
       - run: uv run --with-requirements requirements.txt python test.py
       - name: The fonts in the repository are what build.py draws
-        run: git diff --stat --exit-code
+        run: uv run --with-requirements requirements.txt python same.py fonts /tmp/built
