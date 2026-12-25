@@ -1,7 +1,6 @@
 """Marks above and below letters, and the letters that carry them. Marks are drawn around x = 0 for lowercase."""
-import math, unicodedata
+import unicodedata
 from letters import Hand, LETTERS, letter, bowl, X, CAP, ASC, DESC, FIG
-from signs import SIGNS
 
 LOW, HIGH = X + 112, X + 250          # where marks above lowercase letters begin and end
 MARKS = {}

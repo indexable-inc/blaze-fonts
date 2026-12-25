@@ -1,21 +1,19 @@
 """Puts one weight of Blaze Sans or Blaze Serif together: glyphs, spacing, kerning, features and files."""
 import unicodedata
-from array import array
 from pathlib import Path
-import numpy as np
 from fontTools.fontBuilder import FontBuilder
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-import accents, maths, signs, spacing
+import maths
+import spacing
 from accents import MARKS, BELOW, composed
 from greek import SAME
-from letters import Hand, LETTERS, slashed, X, CAP, ASC, FIG
+from letters import Hand, LETTERS, slashed, X, CAP, FIG
 from pen import SCALE, UPM, draw
 from signs import SIGNS, OP
 from styles import WEIGHTS, style, small
 
 ASCENT, DESCENT = 1000, -350            # the same line as Blaze Mono
-UP = 1.0                                # scale of the advance of the space
 
 class Glyph:
     """advance and dx are in drawing units; dx moves the drawing to its place."""
@@ -41,12 +39,12 @@ class Family:
     def space(self, ink, c='', slant=0, advance=None, s=None, k=1):
         s = s or self.s
         if advance is not None: return Glyph(ink, advance)
-        if c.isupper() or c.isdigit(): side, high = (s.side_caps if c.isupper() else s.side * .92), CAP
+        if c.isupper() or c.isdigit(): side, high = (s.side_caps if c.isupper() else s.side_sign), CAP
         elif c.isalpha(): side, high = s.side, X
-        else: side, high = s.side, CAP
+        else: side, high = s.side_sign, CAP
         kind = unicodedata.category(c) if c else ''
         if kind in ('Ps', 'Pe', 'Pi', 'Pf'):         # brackets and quotes: more white outside than inside
-            x0, _, x1, _ = ink.bounds; out, in_ = s.side * .84, s.side * .58
+            x0, _, x1, _ = ink.bounds; out, in_ = s.side_sign * .84, s.side_sign * .66
             l, r = (out, in_) if kind in ('Ps', 'Pi') else (in_, out)
             return Glyph(ink, x1 - x0 + l + r, l - x0)
         low = 0 if c.isalnum() else ink.bounds[1]
@@ -114,7 +112,7 @@ class Family:
         k = self.s.slant
         for code, c in maths.italics():
             p = Hand(self.s, k, c.isupper()); table[c](p); ink = p.ink(); g = self.put(name_of(code), self.space(ink, c, k), code); n = name_of(code)
-            g.advance = max(g.advance, ink.bounds[2] + g.dx - 24)        # a renderer does not kern f and (
+            g.advance = max(g.advance, ink.bounds[2] + g.dx - 4)        # a renderer does not kern f and (
             over = ink.bounds[2] + g.dx - g.advance
             self.italics[n] = max(0, over + self.s.side * .45)
             top = ink.bounds[3]; upright = Hand(self.s, 0, c.isupper()); table[c](upright); x0, _, x1, _ = upright.ink().bounds
@@ -123,6 +121,7 @@ class Family:
         for code, c in maths.bolds():
             if self.weight == 'Bold': self.cmap[code] = name_of(c); continue
             self.put(name_of(code), self.drawing(LETTERS[c], c, s=bold), code)
+        drawn = {}
         for vertical, signs_ in ((True, maths.VERTICAL), (False, maths.HORIZONTAL)):
             for c, (f, sizes, parts) in signs_.items():
                 name = self.cmap[ord(c)]
@@ -138,9 +137,8 @@ class Family:
                 joined = []
                 for i, (part, a, b, again) in enumerate(parts or ()):
                     p = Hand(self.s); w = part(p); n = f'{name}.p{i}'
-                    twin = next((m for q, m in joined_by if q == part), None) if (joined_by := getattr(self, '_twins', [])) else None
-                    if twin: n = twin
-                    else: self.put(n, Glyph(p.ink(), w)); self._twins = [*joined_by, (part, n)]
+                    if part not in drawn: self.put(n, Glyph(p.ink(), w)); drawn[part] = n
+                    n = drawn[part]                                      # two signs may share a part
                     joined.append((n, a, b, again))
                 self.grown[vertical][name] = bigger, joined
         for c in '∫∬∭∮': self.italics[name_of(c)] = 90
@@ -163,9 +161,9 @@ class Family:
             for j, b in enumerate(side):
                 x, y = kind(a), kind(b)
                 if x == y == 'sign' or 'digit' in (x, y) and x != y and 'sign' not in (x, y): continue
-                move = spacing.kern(side[a], side[b], want, least, strength=.42 if x == y == 'lower' else .5 if x == y == 'digit' else .62)
-                if x == y == 'digit': move = min(move, 0) * .6
-                move = max(move, -130)
+                if x == y == 'digit': continue
+                move = spacing.kern(side[a], side[b], want, least, strength=.42 if x == y == 'lower' else .62)
+                move = max(move, -30 if 'digit' in (x, y) else -130)
                 limit = 14 if x == y == 'lower' else 10
                 if abs(move) < limit: continue
                 rules.append(f'pos @L{i} @R{j} {round(move * SCALE / 4) * 4};'); pairs += 1

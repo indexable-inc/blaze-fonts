@@ -4,7 +4,7 @@ A drawing that returns a number has that advance, exactly as drawn. The others a
 Signs between two terms stand around AXIS and are all OP wide, so that they line up under each other.
 """
 import math
-from letters import Hand, bowl, LETTERS, X, CAP, ASC, FIG, dot
+from letters import Hand, bowl, LETTERS, X, CAP, ASC, FIG
 from pen import heading
 
 AXIS = 290
@@ -245,7 +245,6 @@ def _(p): badge(p, 'C')
 @sign('®')
 def _(p): badge(p, 'R')
 def badge(p, c):
-    from styles import style
     t = p.style.op * .62; p.ring(0, -p.o, 742, FIG + p.o, t, t, .57)
     q = Hand(p.style, caps=True); LETTERS[c](q); x0, y0, x1, y1 = q.ink().bounds; p.add(q, 371 - (x0 + x1)*.27, 161, .54)
 @sign('™')
@@ -535,7 +534,7 @@ def nabla(p):
     inner(q, w, a if p.serif else b, b, p.H, True); p.cut(q)
 def inner(q, w, a, b, H, down):
     """The hole of a triangle whose left side is a and whose right side is b thick."""
-    h = p_half = q.V*.56; k = (w/2 - h) / CAP; s = math.hypot(k, 1)
+    h = q.V*.56; k = (w/2 - h) / CAP; s = math.hypot(k, 1)
     # left edge x = k*y (up) ; with thickness a -> x = k*y + a*s
     def left(y): return k*y + a*s
     def right(y): return w - k*y - b*s
@@ -580,7 +579,7 @@ def _(p): integral(p, n=2)
 def _(p): integral(p, n=3)
 @sign('∮')
 def _(p): integral(p, loop=True)
-RULE = .92                  # rules of fractions and roots, parts of the thickness of +
+RULE = .86                  # rules of fractions and roots, parts of the thickness of +
 def radical(p, h, w=None, y0=None, t=None):
     """A root sign h high; the rule that continues it is drawn by the renderer at its top right."""
     t = t or p.style.op*RULE; w = w or 430 + h*.10; y1 = y0 + h; V = p.V*1.05; y = y0 + min(h*.52, 700)

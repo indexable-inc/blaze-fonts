@@ -5,8 +5,6 @@ distance from its outermost point, and no deeper than DEPTH. A straight stem has
 bearing; a round or an open side has some already and gets less.
 """
 import numpy as np
-import shapely
-from shapely.affinity import translate
 from pen import edges
 from letters import X, CAP
 

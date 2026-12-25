@@ -15,7 +15,7 @@ from fontTools.cu2qu import curve_to_quadratic
 COMPASS = dict(r=0, u=90, l=180, d=270)
 UPM = 2000        # twice the drawing grid, so that rounding never shows
 SCALE = UPM / 1000
-FOLD = .16        # radius of a round where a curve folds, in parts of the thickness
+FOLD = .24        # radius of a round where a curve folds, in parts of the thickness
 
 def heading(d):
     a = math.radians(COMPASS.get(d, d))
@@ -52,12 +52,17 @@ class Pen:
         h = (w or self.H) / 2
         return self.box(x0, y - h, x1, y + h)
 
-    def diag(self, x0, y0, x1, y1, w=None, e0=0, e1=0, left=None):
-        """A slanted stroke with level ends, w thick. Each x is the middle of its end; with e -1 or 1 it is the left or right corner."""
-        w = w or self.V; h = w / 2
+    def ends(self, x0, y0, x1, y1, w, e0, e1):
+        """The middles of the two level ends of a slanted stroke, and half their width."""
+        h = w / 2
         for _ in range(30):      # the width of a level end depends on the slope, which depends on that width
             c0, c1 = x0 - e0 * h, x1 - e1 * h
             h = w * math.hypot(c1 - c0, y1 - y0) / abs(y1 - y0) / 2
+        return c0, c1, h
+
+    def diag(self, x0, y0, x1, y1, w=None, e0=0, e1=0, left=None):
+        """A slanted stroke with level ends, w thick. Each x is the middle of its end; with e -1 or 1 it is the left or right corner."""
+        c0, c1, h = self.ends(x0, y0, x1, y1, w or self.V, e0, e1)
         self.poly((c0 - h, y0), (c0 + h, y0), (c1 + h, y1), (c1 - h, y1))
         if left is not None: self.parts[-1] = self.parts[-1].intersection(Polygon(self.lean([(left, -2000), (5000, -2000), (5000, 3000), (left, 3000)])))
         return self
@@ -92,23 +97,34 @@ class Pen:
     def stroke(self, nodes, V=None, H=None, clip=None):
         """A curved stroke: V thick where it runs upright, H thick where it runs level."""
         V, H = V or self.V, H or self.H
-        quads, folds = [], False
-        for P, D, F in zip(*self.samples(nodes)):
-            w = np.hypot(V * D[:, 1], H * D[:, 0]) * F / 2
+        quads, folds, beyond = [], [], []
+        runs = list(zip(*self.samples(nodes)))
+        for P, D, F in runs:
             lean = np.array([[1, self.slant], [0, 1]])
             P, D = P @ lean.T, D @ lean.T
             D = D / np.hypot(*D.T)[:, None]
-            N = np.stack([-D[:, 1], D[:, 0]], 1) * w[:, None]
+            # The pen is an ellipse, V wide and H high. This is where it touches the outline: offsets at right angles would
+            # give the same thickness, but a dent wherever the thickness changes quickly
+            N = np.stack([-D[:, 1] * V*V, D[:, 0] * H*H], 1) * (F / 2 / np.hypot(V * D[:, 1], H * D[:, 0]))[:, None]
             L, R = P + N, P - N
-            step = np.hypot(*np.diff(P, axis=0).T); folds |= min((np.einsum('ij,ij->i', np.diff(s, axis=0), D[1:]) / step).min() for s in (L, R)) < .3
+            step = np.hypot(*np.diff(P, axis=0).T)
+            for side in (L, R): folds += list(side[1:][np.einsum('ij,ij->i', np.diff(side, axis=0), D[1:]) < .3 * step])
             quads.append(np.stack([L[:-1], L[1:], R[1:], R[:-1]], 1))
+        if self.slant:       # an upright stroke ends level also when it leans: draw it longer, cut it at its height
+            for (P, D, F), i, q in ((runs[0], 0, -1), (runs[-1], -1, 1)):
+                if abs(D[i][0]) > 1e-6: continue
+                up = q * np.sign(D[i][1]); w = math.hypot(V, H * self.slant) / math.hypot(1, self.slant) * F[i] / 2; x, y = P[i][0] + self.slant * P[i][1], P[i][1]; far = w * abs(self.slant) * 1.2 * up
+                h = w * math.hypot(1, self.slant); quads.append(np.array([[(x + s*h + self.slant*f, y + f) for s, f in ((-1, -far), (1, -far), (1, far), (-1, far))]]))
+                beyond.append(box(x - 2*w, min(y, y + 2*far), x + 2*w, max(y, y + 2*far)))
         quads = np.concatenate(quads)
         hull = shapely.convex_hull(shapely.multipoints(quads.reshape(-1, 2), indices=np.repeat(np.arange(len(quads)), 4)))
         ink = shapely.union_all(hull)
         # Where the line bends more sharply than half its thickness, its inner side folds into a corner. Round it
         if folds:
-            full = ink.buffer(FOLD * V, quad_segs=48).buffer(-FOLD * V, quad_segs=48)
-            ink = shapely.union_all([ink, *(q for q in shapely.get_parts(full.difference(ink)) if q.area > 3)])
+            r = FOLD * V; near = shapely.multipoints(folds).buffer(r)
+            full = ink.buffer(r, quad_segs=48).buffer(-r, quad_segs=48)
+            ink = shapely.union_all([ink, *(q.buffer(.05) for q in shapely.get_parts(full.difference(ink)) if q.area > 3 and q.intersects(near))])
+        if beyond: ink = ink.difference(shapely.union_all(beyond))
         if clip: ink = ink.intersection(box(-5000, clip[0], 5000, clip[1]))
         self.parts.append(ink); return self
 
@@ -145,7 +161,8 @@ class Pen:
 
     def ink(self):
         ink = shapely.union_all(self.parts, grid_size=1e-3) if self.parts else Polygon()
-        # Slivers and pinholes left by the union are not drawings
+        # Slits, slivers and pinholes left by the union are not drawings
+        for d in (.05, -.05): ink = ink.buffer(d, join_style='mitre', mitre_limit=20)
         polys = [Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area > 30]) for p in shapely.get_parts(ink) if p.geom_type == 'Polygon' and p.area > 30]
         return shapely.multipolygons(polys) if polys else Polygon()
 

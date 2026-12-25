@@ -1,7 +1,6 @@
 """Greek. Letters that look like Latin ones are the Latin drawings."""
-import math
-from letters import LETTERS, letter, vee, bowl, kay, zed, double, X, CAP, ASC, DESC, FIG
-from signs import nabla, inner
+from letters import LETTERS, letter, vee, bowl, X, CAP, ASC, DESC
+from signs import inner
 
 SAME = dict(zip('ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ', 'ABEZHIKMNOPTYX')) | {'ο': 'o', 'ν': 'v'}
 
@@ -149,7 +148,6 @@ def _(p):
 @letter('Λ')
 def _(p):
     w = p.w(614, .8); vee(p, w, 0, CAP)
-    p.feet(w, 0, 1) if p.serif else None
 @letter('Ξ')
 def _(p):
     w = p.w(530); H = p.H*(1 if not p.serif else 1.3)

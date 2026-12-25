@@ -1,12 +1,11 @@
 """Mathematics: the italic letters, signs that grow, and the MATH table that tells a renderer how to use them."""
-import math
 from fontTools.otlLib.builder import buildMathTable
-from letters import Hand, LETTERS, bowl, X, CAP, ASC, DESC
+from letters import Hand, bowl, X, CAP, ASC, DESC
 from greek import tail
 from accents import roof, swing, LOW, HIGH
 import signs
-from signs import AXIS, SIGNS, head, arrow, double_arrow
-from pen import SCALE, UPM
+from signs import AXIS, SIGNS, arrow, double_arrow
+from pen import SCALE
 
 # ---- Italic letters: the upright drawings, leaned before they get their thickness, and a few of their own
 ITALIC = {}
