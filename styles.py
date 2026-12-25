@@ -27,11 +27,12 @@ def style(family, weight):
     else:
         s.k, s.thin, s.join, s.tail = .68, .95, .62, 1
         s.op = V * .87
+    s.fence = V * (.8 if serif else 1)         # brackets
     return s
 
 def small(s, k=.6):
     """The same style for drawings that are made k times smaller: thicker, so that they keep their colour."""
     n = SimpleNamespace(**vars(s)); f = .86 / k
-    for a in ('V', 'H', 'CV', 'CH', 'dot', 'op', 'side', 'side_caps', 'side_sign'): setattr(n, a, getattr(s, a) * f)
+    for a in ('V', 'H', 'CV', 'CH', 'dot', 'op', 'side', 'side_caps', 'side_sign', 'fence'): setattr(n, a, getattr(s, a) * f)
     n.V = n.CV = min(n.V, 176); n.H = n.CH = min(n.H, 140); n.wide = n.wide_caps = 1.02
     return n

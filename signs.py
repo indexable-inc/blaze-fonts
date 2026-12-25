@@ -123,20 +123,20 @@ def _(p):
 # ---- Brackets, for any height, so that mathematics can stretch them
 def paren(p, h, side=1, w=None, V=None):
     """A round bracket h high in total, around the axis."""
-    V = V or p.V; w = w or 116 + h*.075; t = min(p.H, V*.62) if p.serif else V*.8
+    V = V or p.style.fence; w = w or 116 + h*.075; t = min(p.H, V*.62) if p.serif else V*.8
     x = lambda v: v if side == 1 else w - v
     b, c = AXIS - h/2, AXIS + h/2; f = t / V
     n = [(x(w - V*.32), c - 6, 232 if side == 1 else 308, f), (x(V/2), AXIS, 'd', 1, .52 + h*.00004), (x(w - V*.32), b + 6, 308 if side == 1 else 232, f)]
     p.stroke(n, V=V, H=V).within(*[(q, r) for q, r in ((-99, b), (w + 99, b), (w + 99, c), (-99, c))])
 def square_bracket(p, h, side=1, w=None, V=None, top=True, bottom=True):
-    V = V or p.V*.95; w = w or 130 + h*.05; H = min(p.style.op, p.H*1.1)
+    V = V or p.style.fence*.95; w = w or 130 + h*.05; H = min(p.style.op, p.H*1.1)
     x = lambda v: v if side == 1 else w - v
     b, c = AXIS - h/2, AXIS + h/2
     p.stem(x(V/2), b, c, V)
     for on, y in ((top, c - H/2), (bottom, b + H/2)):
         if on: p.bar(y, *sorted((x(0), x(w))), H)
 def brace(p, h, side=1, w=None, V=None):
-    V = V or p.V*.95; w = w or 178 + h*.055; t = p.H/V if p.serif else .86
+    V = V or p.style.fence*.95; w = w or 178 + h*.055; t = p.H/V if p.serif else .86
     x = lambda v: v if side == 1 else w - v
     m, r = w * .52, min(h*.16, 90 + h*.05); R, L = ('r', 'l') if side == 1 else ('l', 'r')
     for q in (1, -1):
@@ -392,7 +392,7 @@ def _(p):
 
 # ---- Logic
 @sign('¬')
-def _(p): level(p, AXIS + 60); p.stem(A1 - p.style.op/2, AXIS - 116, AXIS + 60); return OP
+def _(p): level(p, AXIS + 60); p.stem(A1 - p.style.op/2, AXIS - 116, AXIS + 60, p.style.op); return OP
 @sign('∀')
 def _(p):
     q = Hand(p.style, caps=True); q.V = q.H = p.style.op*1.06; q.thin = 1; w = 590
@@ -612,11 +612,13 @@ def _(p):
     LETTERS['h'](p); y = X + 122; p.line((-66, y - 36), (190, y + 36), w=max(p.H*.85, 44))
 @sign('ℓ')
 def _(p):
-    H = p.H
-    p.stroke([(0, 170, 34, .8), (250, FIG*.79, 72, .9), (196, FIG + p.o - H/2, 'l', 1), (110, FIG*.60, 'd'), (110, 160, 'd'), (222, H/2 - p.o, 'r'), (322, 110, 58, .8)])
+    H = p.H; V = min(p.V, 108); x = 110; r = x + 44 + V*1.35
+    p.stroke([(0, 170, 34, .8), (r, FIG*.79, 72, .9), (r - 64, FIG + p.o - H/2, 'l', 1), (x, FIG*.60, 'd'), (x, 160, 'd'), (x + 112, H/2 - p.o, 'r'), (x + 212, 110, 58, .8)], V=V)
+def primes(p, n):
+    for i in range(n): d = i * (84 + p.V*.94); p.diag(d, 440, d + 92, FIG + 20, p.V*.94)
 @sign('′')
-def _(p): p.diag(0, 440, 92, FIG + 20, p.V*.94)
+def _(p): primes(p, 1)
 @sign('″')
-def _(p): [p.diag(d, 440, d + 92, FIG + 20, p.V*.94) for d in (0, 150)]
+def _(p): primes(p, 2)
 @sign('‴')
-def _(p): [p.diag(d, 440, d + 92, FIG + 20, p.V*.94) for d in (0, 150, 300)]
+def _(p): primes(p, 3)

@@ -53,16 +53,14 @@ class Parts(list):
     """Drawings (function, connector at the start, connector at the end, may repeat)."""
 
 PIECE, LINK = 700, 260
-def stem_part(x): return lambda p: p.stem(x(p), 0, PIECE, None)
-
 def bracket_parts(side, top, bottom):
     W = 260
     def end(up):
         def f(p):
-            V = p.V*.95; H = min(p.style.op, p.H*1.1); x = lambda v: v if side == 1 else W - v
+            V = p.style.fence*.95; H = min(p.style.op, p.H*1.1); x = lambda v: v if side == 1 else W - v
             p.stem(x(V/2), 0, PIECE, V); p.bar(PIECE - H/2 if up else H/2, *sorted((x(0), x(W))), H); return W
         return f
-    def middle(p): p.stem(p.V*.95/2 if side == 1 else W - p.V*.95/2, 0, PIECE, p.V*.95); return W
+    def middle(p): p.stem(p.style.fence*.95/2 if side == 1 else W - p.style.fence*.95/2, 0, PIECE, p.style.fence*.95); return W
     return [(end(False) if bottom else middle, 0, LINK, False), (middle, LINK, LINK, True), (end(True) if top else middle, LINK, 0, False)]
 
 def paren_parts(side):
@@ -70,26 +68,26 @@ def paren_parts(side):
     x = lambda v: v if side == 1 else W - v
     def end(up):
         def f(p):
-            V = p.V*1.04; t = p.H/V if p.serif else .82; y = (lambda v: v) if up else (lambda v: PIECE*1.5 - v); T = PIECE*1.5
+            V = p.style.fence*1.04; t = p.H/V if p.serif else .82; y = (lambda v: v) if up else (lambda v: PIECE*1.5 - v); T = PIECE*1.5
             turn = lambda a: a if side == 1 else 180 - a
             a = turn(232) if up else -turn(232)
             p.stroke([(x(W - V*.3), y(T - 4), a, t), (x(V/2), y(LINK + 60), 'd' if up else 'u', 1, .56), (x(V/2), y(0), 'd' if up else 'u')], V=V, H=V).within((-99, 0), (999, 0), (999, T), (-99, T)); return W
         return f
-    def middle(p): p.stem(x(p.V*.52), 0, PIECE, p.V*1.04); return W
+    def middle(p): p.stem(x(p.style.fence*.52), 0, PIECE, p.style.fence*1.04); return W
     return [(end(False), 0, LINK, False), (middle, LINK, LINK, True), (end(True), LINK, 0, False)]
 
 def brace_parts(side):
     W = 330; x = lambda v: v if side == 1 else W - v; R, L = ('r', 'l') if side == 1 else ('l', 'r'); r = 210; m = W*.52
     def end(up):
         def f(p):
-            V = p.V; t = p.H/V if p.serif else .86; y = (lambda v: v) if up else (lambda v: PIECE - v); d = 'd' if up else 'u'
+            V = p.style.fence; t = p.H/V if p.serif else .86; y = (lambda v: v) if up else (lambda v: PIECE - v); d = 'd' if up else 'u'
             p.stroke([(x(W), y(PIECE - V*t/2), L), (x(m), y(PIECE - r), d), (x(m), y(0), d)], V=V, H=V*t); return W
         return f
     def point(p):
-        V = p.V; t = p.H/V if p.serif else .86
+        V = p.style.fence; t = p.H/V if p.serif else .86
         for q, d in ((1, 'd'), (-1, 'u')): p.stroke([(x(m), PIECE + q*PIECE, d), (x(m), PIECE + q*r, d), (x(0), PIECE + q*V*t*.12, L, .72)], V=V, H=V*t)
         return W
-    def middle(p): p.stem(x(m), 0, PIECE); return W
+    def middle(p): p.stem(x(m), 0, PIECE, p.style.fence); return W
     return [(end(False), 0, LINK, False), (middle, LINK, LINK, True), (point, LINK, LINK, False), (middle, LINK, LINK, True), (end(True), LINK, 0, False)]
 
 def bar_parts(xs, W):
@@ -105,7 +103,7 @@ def bars(xs, W):
     return f
 
 for c, side in (('(', 1), (')', -1)):
-    VERTICAL[c] = (lambda p, h, s=side: signs.paren(p, h, s, V=p.V*(1 + h*.000015))), SIZES, paren_parts(side)
+    VERTICAL[c] = (lambda p, h, s=side: signs.paren(p, h, s, V=p.style.fence*(1 + h*.000015))), SIZES, paren_parts(side)
 for c, side in (('{', 1), ('}', -1)):
     VERTICAL[c] = (lambda p, h, s=side: signs.brace(p, h, s)), SIZES, brace_parts(side)
 for c, side, top, bottom in (('[', 1, 1, 1), (']', -1, 1, 1), ('⌊', 1, 0, 1), ('⌋', -1, 0, 1), ('⌈', 1, 1, 0), ('⌉', -1, 1, 0)):
