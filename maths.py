@@ -86,7 +86,7 @@ def brace_parts(side):
             p.stroke([(x(W), y(PIECE - V*t/2), L), (x(m), y(PIECE - r), d), (x(m), y(0), d)], V=V, H=V*t); return W
         return f
     def point(p):
-        V = p.V; t = p.H/V if p.serif else .86; T = 2*PIECE
+        V = p.V; t = p.H/V if p.serif else .86
         for q, d in ((1, 'd'), (-1, 'u')): p.stroke([(x(m), PIECE + q*PIECE, d), (x(m), PIECE + q*r, d), (x(0), PIECE + q*V*t*.12, L, .72)], V=V, H=V*t)
         return W
     def middle(p): p.stem(x(m), 0, PIECE); return W
@@ -163,9 +163,8 @@ def shaft(two=False):
         for y in ((AXIS + signs.GAP*.86, AXIS - signs.GAP*.86) if two else (AXIS,)): p.bar(y, 0, SPAN, t)
         return SPAN
     return f
-def tip(side, two=False, stop=False):
+def tip(side, two=False):
     def f(p):
-        t = p.style.op
         if side == 1: (double_arrow if two else arrow)(p, 0, SPAN)
         else: (double_arrow if two else arrow)(p, 0, SPAN, left=True, right=False)
         return SPAN

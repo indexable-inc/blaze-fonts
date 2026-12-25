@@ -76,7 +76,7 @@ def _(p): LETTERS['d'](p); w = p.w(478); p.bar(ASC - 116, w - 300, w + 60, p.H*.
 def _(p): LETTERS['D'](p); p.bar(CAP*.515, -76, 290, p.H*.95)
 @letter('ð')
 def _(p):
-    w = p.w(484); V, H, o = p.V, p.H, p.o; t = X*.92
+    w = p.w(484); V, o = p.V, p.o; t = X*.92
     p.ring(0, -o, w, t + o); p.stroke([(w*.24, ASC - 6, -24), (w - V/2, X*.52, 'd'), (w - V/2, X*.4, 'd')]); p.line((w*.28, 556), (w*.86, 706), w=p.style.op*.88)
 @letter('þ')
 def _(p): p.upright(p.V/2, DESC, ASC); bowl(p, p.V/2, p.w(478))
@@ -99,7 +99,7 @@ def _(p): pair(p, 'a', 'e', p.V)
 def _(p): pair(p, 'o', 'e', p.V)
 @letter('Œ')
 def _(p):
-    w = p.w(596); V, H, o = p.V, p.H, p.o
+    w = p.w(596); V, H = p.V, p.H
     p.stroke([(w*.62, CAP - H/2, 'l'), (V/2, CAP/2, 'd'), (w*.62, H/2, 'r')]); q = Hand(p.style, p.slant, True); LETTERS['E'](q); p.add(q, w*.62 - V*.1)
 @letter('Æ')
 def _(p):

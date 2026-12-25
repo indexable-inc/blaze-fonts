@@ -1,13 +1,42 @@
-<!doctype html><meta charset="utf-8"><title>Blaze Mono</title><link rel="icon" href="data:,"><style>
-@font-face{font-family:B;src:url(fonts/BlazeMono-Light.woff2);font-weight:300}@font-face{font-family:B;src:url(fonts/BlazeMono-Regular.woff2);font-weight:400}@font-face{font-family:B;src:url(fonts/BlazeMono-Medium.woff2);font-weight:500}@font-face{font-family:B;src:url(fonts/BlazeMono-SemiBold.woff2);font-weight:600}@font-face{font-family:B;src:url(fonts/BlazeMono-Bold.woff2);font-weight:700}
-:root{color-scheme:light dark}body{margin:0;padding:52px 64px 56px;width:1160px;box-sizing:border-box;font:16px/1.5 B;background:light-dark(#fff,#181818);color:light-dark(#1a1a1a,#ececea)}p,pre{margin:0;font:inherit}
-.big p{font-size:58px;line-height:1.28;white-space:pre}
-.signs{display:grid;grid-template-columns:repeat(8,1fr);gap:26px 0;margin:52px 0 48px}.signs p{font-size:40px;line-height:1.25}.signs i{display:block;font-style:normal;font-size:21px;font-variant-ligatures:none;color:light-dark(#767672,#92928e)}
-.all{font-size:25px;line-height:1.5;margin-bottom:46px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;font-size:19px;line-height:1.6}
-</style><body><div class="big"></div><div class="signs"></div><div class="all"></div><div class="two"></div><script>
-const el=(q,w,t,k='p')=>{const e=document.createElement(k);e.style.fontWeight=w;e.textContent=t;document.querySelector(q).append(e);return e};
-for(const[w,n]of[[300,'Light'],[400,'Regular'],[500,'Medium'],[600,'SemiBold'],[700,'Bold']])el('.big',w,'programming '+n);
-for(const s of'-> <- => <-> ==> == != <= >= :: .. ... ..= || //'.split(' ')){const e=el('.signs',400,s),i=document.createElement('i');i.textContent=s;e.append(i)}
-for(const w of[400,700])el('.all',w,'abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 éñüçßø€ &@#$%*?!{}[]()<>/|\\~^');
-for(const w of[400,700])el('.two',w,'fn archive(day: Date) -> Report {\n    if a <= b && c != d { x => y }\n    for i in 0..=100 { sum += i } // all\n}','pre');
+<!doctype html><meta charset="utf-8"><title>Blaze fonts</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:light dark;--quiet:light-dark(#767672,#92928e);--line:light-dark(#e4e4e0,#333)}
+body{margin:0;padding:52px 64px 56px;width:1160px;box-sizing:border-box;font:16px/1.5 Blaze Sans;background:light-dark(#fff,#181818);color:light-dark(#1a1a1a,#ececea)}p,pre,h2{margin:0;font:inherit}
+.sans,.sans math{font-family:Blaze Sans}.serif,.serif math{font-family:Blaze Serif}.mono{font-family:Blaze Mono}
+section{border-top:1px solid var(--line);padding-top:22px;margin-top:40px}section:first-of-type{border:0;margin:0;padding:0}
+h2{color:var(--quiet);font-size:14px;margin-bottom:14px}
+.name{font-size:104px;line-height:1.16;letter-spacing:-.01em}
+.weights{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;font-size:31px;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px 56px}.text{font-size:18px;line-height:1.55}.text code{font:.95em Blaze Mono}
+.maths{font-size:25px}.maths math{margin:0 0 20px}
+.all{font-size:29px;line-height:1.42}
+table{font-variant-numeric:tabular-nums;border-spacing:0;width:100%}td{padding:3px 0;border-bottom:1px solid var(--line)}td+td{text-align:right}
+.signs{display:grid;grid-template-columns:repeat(15,1fr);margin-bottom:26px}.signs p{font-size:27px;line-height:1.3}.signs i{display:block;font-style:normal;font-size:15px;font-variant-ligatures:none;color:var(--quiet)}
+pre{font-size:18px;line-height:1.6}
+</style><body>
+<section class="names"></section>
+<section><h2>Five weights, the same heights in all of them</h2><div class="weights"></div></section>
+<section><h2>Text at 18 pixels, with code</h2><div class="two paragraphs"></div></section>
+<section><h2>Mathematics, each family by itself</h2><div class="two formulas"></div></section>
+<section class="letters"><h2>Letters</h2></section>
+<section><h2>Blaze Mono joins its signs</h2><div class="signs mono"></div><div class="two code mono"></div></section>
+<script>
+const WEIGHTS={Light:300,Regular:400,Medium:500,SemiBold:600,Bold:700},FAMILIES=['Sans','Serif','Mono'],$=q=>document.querySelector(q)
+for(const f of FAMILIES)for(const w in WEIGHTS)document.fonts.add(new FontFace('Blaze '+f,`url(fonts/Blaze${f}-${w}.woff2)`,{weight:WEIGHTS[w]}))
+const add=(to,html,cls='',w=400,tag='p')=>{const e=document.createElement(tag);e.className=cls;e.style.fontWeight=w;e.innerHTML=html;$(to).append(e);return e}
+for(const f of FAMILIES)add('.names','Blaze '+f,'name '+f.toLowerCase())
+for(const f of FAMILIES)for(const w in WEIGHTS)add('.weights',w+' 1958',f.toLowerCase(),WEIGHTS[w])
+const text='The pen follows a centre line, and the program gives it its weight. A round letter passes the line a little, because a curve that only touches it looks too small. “Where a bowl leaves its stem,” says the drawing, “the stroke gets thinner.” The call <code>archive(day: Date) -> Report</code> returns a <code>Report</code> for each of the 366 days.'
+const rows=[['Light','1,111.10'],['Regular','20,489.75'],['Bold','98,765.43']]
+for(const f of['sans','serif'])add('.paragraphs',text,'text '+f)
+for(const f of['sans','serif'])add('.paragraphs','<table>'+rows.map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')+'</table>',f,400,'div')
+const F=['<mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac>',
+'<munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover><mfrac><mn>1</mn><msup><mi>k</mi><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><msup><mi>π</mi><mn>2</mn></msup><mn>6</mn></mfrac><mo>=</mo><munder><mo>∏</mo><mrow><mi>p</mi></mrow></munder><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><msup><mi>p</mi><mn>2</mn></msup></mfrac><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>',
+'<msubsup><mo>∫</mo><mrow><mo>−</mo><mi>∞</mi></mrow><mi>∞</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mspace width=".17em"/><mi>d</mi><mi>x</mi><mo>=</mo><msqrt><mi>π</mi></msqrt>',
+'<mo>∀</mo><mi>ε</mi><mo>&gt;</mo><mn>0</mn><mspace width=".3em"/><mo>∃</mo><mi>δ</mi><mo>:</mo><mrow><mo>|</mo><mi>x</mi><mo>−</mo><mi>a</mi><mo>|</mo></mrow><mo>&lt;</mo><mi>δ</mi><mo>⇒</mo><mrow><mo>|</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mi>L</mi><mo>|</mo></mrow><mo>&lt;</mo><mi>ε</mi>',
+'<mi>A</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi>α</mi></mtd><mtd><mi>β</mi></mtd></mtr><mtr><mtd><mi>γ</mi></mtd><mtd><mi>δ</mi></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width=".6em"/><mrow><mi>χ</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><mn>1</mn></mtd><mtd><mi>x</mi><mo>∈</mo><mi>ℚ</mi></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mi>x</mi><mo>∉</mo><mi>ℚ</mi></mtd></mtr></mtable></mrow>']
+for(const f of['sans','serif'])add('.formulas',F.map(m=>`<math display="block">${m}</math>`).join(''),'maths '+f,400,'div')
+const all='ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &amp;@#$€%*?!{}[]() éñüçßøłå αβγδεζηθικλμνξοπρςστυφχψω ΓΔΘΛΞΠΣΦΨΩ'
+for(const f of['sans','serif'])for(const w of[400,700])add('.letters',all,'all '+f,w)
+for(const s of'-> <- => <-> ==> == != <= >= :: .. ... ..= || //'.split(' ')){const e=add('.signs',''),i=document.createElement('i');e.textContent=i.textContent=s;e.append(i)}
+for(const w of[400,700])add('.code','','',w,'pre').textContent='fn archive(day: Date) -> Report {\n    if a <= b && c != d { x => y }\n    for i in 0..=100 { sum += i } // all\n}'
 </script>

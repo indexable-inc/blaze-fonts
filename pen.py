@@ -110,7 +110,8 @@ class Pen:
             step = np.hypot(*np.diff(P, axis=0).T)
             for side in (L, R): folds += list(side[1:][np.einsum('ij,ij->i', np.diff(side, axis=0), D[1:]) < .3 * step])
             quads.append(np.stack([L[:-1], L[1:], R[1:], R[:-1]], 1))
-        if self.slant:       # an upright stroke ends level also when it leans: draw it longer, cut it at its height
+        if self.slant and math.dist(nodes[0][:2], nodes[-1][:2]) > 1:
+            # An upright stroke ends level also when it leans: draw it longer, cut it at its height
             for (P, D, F), i, q in ((runs[0], 0, -1), (runs[-1], -1, 1)):
                 if abs(D[i][0]) > 1e-6: continue
                 up = q * np.sign(D[i][1]); w = math.hypot(V, H * self.slant) / math.hypot(1, self.slant) * F[i] / 2; x, y = P[i][0] + self.slant * P[i][1], P[i][1]; far = w * abs(self.slant) * 1.2 * up

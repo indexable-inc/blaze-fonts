@@ -50,6 +50,7 @@ class Family:
         low = 0 if c.isalnum() else ink.bounds[1]
         if not c.isalnum(): high = ink.bounds[3]
         x0, l, x1, r = spacing.bearings(ink, side, high * k, slant, low)
+        if c.isdigit(): l, r = max(l, side * .42), max(r, side * .42)       # figures are not kerned with each other
         return Glyph(ink, x1 - x0 + l + r, l - x0 - slant * X * .5)
 
     def drawing(self, f, c='', slant=0, s=None):
@@ -160,12 +161,12 @@ class Family:
         for i, a in enumerate(side):
             for j, b in enumerate(side):
                 x, y = kind(a), kind(b)
-                if x == y == 'sign' or 'digit' in (x, y) and x != y and 'sign' not in (x, y): continue
-                if x == y == 'digit': continue
+                if x == y and x in ('sign', 'digit'): continue
                 move = spacing.kern(side[a], side[b], want, least, strength=.42 if x == y == 'lower' else .62)
-                move = max(move, -30 if 'digit' in (x, y) else -130)
+                if 'digit' in (x, y): move = max(move, -30 if 'sign' in (x, y) else 0)      # a figure and a letter only move apart
+                move = max(move, -130)
                 limit = 14 if x == y == 'lower' else 10
-                if abs(move) < limit: continue
+                if -limit < move < 4: continue
                 rules.append(f'pos @L{i} @R{j} {round(move * SCALE / 4) * 4};'); pairs += 1
         head = ' '.join(f'@L{i} = [{" ".join(n)}]; @R{i} = [{" ".join(n)}];' for i, n in enumerate(groups.values()))
         self.pairs = pairs

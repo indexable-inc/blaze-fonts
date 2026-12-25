@@ -5,7 +5,7 @@ WEIGHTS = dict(Light=300, Regular=400, Medium=500, SemiBold=600, Bold=700)
 
 # Thickness of upright and level strokes, white beside an upright stroke, width of a space
 SANS = dict(Light=(56, 51, 78, 246), Regular=(80, 71, 71, 240), Medium=(95, 83, 65, 236), SemiBold=(113, 97, 58, 232), Bold=(133, 111, 53, 230))
-SERIF = dict(Light=(62, 35, 63, 256), Regular=(84, 42, 57, 252), Medium=(99, 47, 53, 248), SemiBold=(118, 54, 48, 244), Bold=(140, 62, 43, 240))
+SERIF = dict(Light=(62, 35, 63, 256), Regular=(87, 45, 57, 252), Medium=(102, 50, 53, 248), SemiBold=(118, 54, 48, 244), Bold=(140, 62, 43, 240))
 
 def style(family, weight):
     serif = family == 'Serif'

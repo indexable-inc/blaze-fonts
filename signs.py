@@ -542,9 +542,9 @@ def inner(q, w, a, b, H, down):
     pts = [(left(y0), y0), (right(y0), y0), (left(y1), y1)]
     q.poly(*[(x, CAP - y) if down else (x, y) for x, y in pts])
 def summation(p, h=CAP, w=560, V=None, H=None, y0=0):
-    V, H = V or p.V, H or p.H; t = V*.95; m = w*.56; f = lambda y: y0 + y*h
+    V, H = V or p.V, H or p.H; t = V*.95; m = w*.56
     y = h/2; s = math.hypot(m, y)/y
-    p.poly((0, y0 + h), (0, y0 + h - H*.7), (m - t*s*.62, y0 + y), (0, y0 + H*.7), (0, y0), (t*s*.9, y0), (t*s*.9, y0 + H*.7), (m + t*s*.38, y0 + y), (t*s*.9, y0 + h - H*.7), (t*s*.9, y0 + h))
+    p.poly((0, y0 + h), (0, y0 + h - H), (m - t*s*.62, y0 + y), (0, y0 + H), (0, y0), (t*s*.9, y0), (t*s*.9, y0 + H), (m + t*s*.38, y0 + y), (t*s*.9, y0 + h - H), (t*s*.9, y0 + h))
     p.bar(y0 + h - H/2, 0, w - 12, H); p.bar(y0 + H/2, 0, w, H)
     if p.serif:
         for q, u in ((1, y0), (-1, y0 + h)): p.poly((w - 6, u), (w - 6, u + q*h*.2), (w - 6 - H*.8, u + q*h*.2), (w - 6 - V*1.2, u + q*H), (w - 6 - V*1.2, u))
@@ -563,7 +563,7 @@ def _(p): product(p, 860, 700, AXIS - 430, up=True)
 def integral(p, h=1000, y=AXIS, n=1, loop=False, V=None, H=None):
     """∫ and its relatives. The hooks grow with the height, the stroke hardly does."""
     V = V or p.V; H = H or (p.H if p.serif else p.V*.88)
-    lean, r = .047*h, 40 + h*.035; w = 2 * (lean + 2*r + 20); b, c = y - h/2, y + h/2; step = 190 + h*.07
+    lean, r = .047*h, 40 + h*.035; w = 2 * (lean + 2*r + 20); c = y + h/2; step = 190 + h*.07
     for i in range(n):
         d = i * step; m = d + w/2; e = m + lean + r; end = 1 if not p.serif else 1.25
         side = [(e + r, c - r*.9 - H*.5, 126, end), (e - 4, c - H/2, 'l'), (m, y, 264.6, 1.05, .8)]
@@ -612,7 +612,7 @@ def _(p):
     LETTERS['h'](p); y = X + 122; p.line((-66, y - 36), (190, y + 36), w=max(p.H*.85, 44))
 @sign('ℓ')
 def _(p):
-    V, H = p.V, p.H
+    H = p.H
     p.stroke([(0, 170, 34, .8), (250, FIG*.79, 72, .9), (196, FIG + p.o - H/2, 'l', 1), (110, FIG*.60, 'd'), (110, 160, 'd'), (222, H/2 - p.o, 'r'), (322, 110, 58, .8)])
 @sign('′')
 def _(p): p.diag(0, 440, 92, FIG + 20, p.V*.94)

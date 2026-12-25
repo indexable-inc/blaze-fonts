@@ -38,16 +38,16 @@ def _(p):
     p.stroke([(w, X + o - H/2, 'l'), (w*.62, X + o - H/2, 'l'), (V/2, X/2, 'd'), (w*.62, H/2 - o, 'r'), (w, H/2 - o, 'r')]); p.bar(X/2, V*.6, w*.92, H*.94)
 def hook(p, x, y, r=58):
     """The small tail under ζ, ξ and ς, from the baseline round to the left."""
-    V, H = p.V, p.H
+    V = p.V
     p.stroke([(x - 96, y, 'r'), (x - 60, y, 'r'), (x - V*.46, y - 88, 'd', .92), (x - 112, DESC + 38, 218, .8)])
 @letter('ζ')
 def _(p):
-    w = p.w(410); V, H, o = p.V, p.H, p.o; t = ASC - H/2; y = H/2 - 6
+    w = p.w(410); V, H = p.V, p.H; t = ASC - H/2; y = H/2 - 6
     p.bar(t, 34, w - 18)
     p.stroke([(w - 18 - V*.62, t, 222, .96), (V/2, 236, 'd'), (w*.50, y, 'r'), (w - 60, y, 'r')]).keep(-400, ASC); p.within((0, -400), (w, -400), (w, ASC), (0, ASC)); hook(p, w, y)
 @letter('ξ')
 def _(p):
-    w = p.w(410); V, H, o = p.V, p.H, p.o; t = ASC - H/2; m = 408; y = H/2 - 6
+    w = p.w(410); V, H = p.V, p.H; t = ASC - H/2; m = 408; y = H/2 - 6
     p.bar(t, w*.5, w - 24)
     p.stroke([(w*.62, t, 'l'), (w*.55, t, 'l'), (V/2 + 28, (t + m)/2, 'd'), (w*.56, m, 'r'), (w*.80, m, 'r')])
     p.stroke([(w*.80, m, 'l'), (w*.54, m, 'l'), (V/2, 214, 'd'), (w*.52, y, 'r'), (w - 60, y, 'r')]); hook(p, w, y)
@@ -59,18 +59,18 @@ def _(p):
     w = p.w(474); p.ring(0, -p.o, w, ASC - 14 + p.o); p.bar((ASC - 14)/2, p.V*.6, w - p.V*.6, p.H*.95)
 @letter('ϑ')
 def _(p):
-    w = p.w(530); V, H, o = p.V, p.H, p.o; x = w*.80
-    p.stroke([(0, X*.60, 40, .9), (68, X*.67, 'r', .9), (110, X*.40, 'd'), (w*.44, H/2 - o, 'r'), (x - V/2, 330, 'u'), (w*.46, ASC - 14 + o - H/2, 'l'), (w*.20 + V/2, 552, 'd'), (w*.52, 398, 'r'), (w, 440, 24, .9)])
+    w = p.w(530); V, H, o = p.V, p.H, p.o; x = w*.80 + V*.35
+    p.stroke([(0, X*.60, 40, .9), (68, X*.67, 'r', .9), (110, X*.40, 'd'), (w*.44, H/2 - o, 'r'), (x - V/2, 330, 'u'), (w*.46, ASC - 14 + o - H/2, 'l'), (w*.23 + V*.1, 552, 'd'), (w*.52, 398, 'r'), (w, 440, 24, .9)])
 @letter('ι')
 def _(p): tail(p, p.V/2, X, 78, 34)
 @letter('κ')
 def _(p):
-    w = p.w(436, .75); V = p.V; p.upright(V/2, 0, X)
+    V = p.V; p.upright(V/2, 0, X)
     LETTERS['k'](p)
     p.keep(-400, X)
 @letter('λ')
 def _(p):
-    w = p.w(464, .8); V = p.V; k = (w - V*1.1) / (ASC + 0) 
+    w = p.w(464, .8); V = p.V
     p.diag(40, ASC, w, 0, V, -1, 1); c = 40 + V*.54 + (w - V*1.08 - 40)*.435 + 4
     p.diag(0, 0, c, ASC*.565, V*p.thin, -1, 0)
     p.within((0, 0), (w, 0), (40 + V*1.2, ASC), (0, ASC))
@@ -102,7 +102,7 @@ def _(p):
     p.stroke([(w - V*.5, X*.71, 100), (w*.53, X + o - H/2, 'l'), (V/2, X*.52, 'd'), (w*.53, y, 'r'), (w - 60, y, 'r')]); hook(p, w, y)
 @letter('σ')
 def _(p):
-    w = p.w(486); V, H, o = p.V, p.H, p.o; p.ring(0, -o, w, X); p.bar(X - H/2, w*.5, w + 74)
+    w = p.w(486); H, o = p.H, p.o; p.ring(0, -o, w, X); p.bar(X - H/2, w*.5, w + 74)
 @letter('τ')
 def _(p):
     w = p.w(420); H = p.H; t = X - H/2; x = w*.42

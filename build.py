@@ -11,16 +11,17 @@ from concurrent.futures import ThreadPoolExecutor
 from subprocess import run
 from styles import WEIGHTS
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 JOBS = min(4, os.cpu_count() or 1)
 
 def one(family, weight, out):
     """Every font is drawn in its own process."""
     if family == 'Mono': command = ['mono.py', weight, out]
     else: command = ['-c', f'import family; family.save({family!r}, {weight!r}, {out!r})']
-    return run([sys.executable, *command], cwd=os.path.dirname(os.path.abspath(__file__))).returncode
+    return run([sys.executable, *command], cwd=HERE).returncode
 
 if __name__ == '__main__':
-    which, out = (sys.argv[1:] + ['all', 'fonts'][len(sys.argv) - 1:])[:2]
+    which, out = (sys.argv[1:] + ['all', os.path.join(HERE, 'fonts')][len(sys.argv) - 1:])[:2]
     family, _, weight = which.partition('-')
     jobs = [(f, w, os.path.abspath(out)) for f in ('Mono', 'Sans', 'Serif') for w in WEIGHTS if family in ('all', f) and weight in ('', w)]
     if not jobs: sys.exit(__doc__)

@@ -22,7 +22,7 @@ def bearings(ink, side, high, slant=0, low=0):
 
 class Side:
     """What kerning needs to know about one glyph, or about several that share a class."""
-    Y = np.arange(-200, 960, 20)
+    Y = np.arange(-197, 960, 10)       # near the ends of the strokes, never on them
     def __init__(self, glyphs):
         l, r = zip(*[edges(g.ink, self.Y) for g in glyphs])
         with np.errstate(all='ignore'):
@@ -31,10 +31,10 @@ class Side:
             self.right = np.nanmin([g.advance - b - g.dx for b, g in zip(r, glyphs)], 0)
         self.high = max(min(g.ink.bounds[3], CAP) for g in glyphs[:1]); self.low = min(max(g.ink.bounds[1], 0) for g in glyphs[:1])
 
-def thicken(d, k=2):
+def thicken(d, k=4):
     """A row is also close to what stands just above and below it."""
     e = np.nan_to_num(d, nan=400.)
-    return np.minimum.reduce([np.roll(e, i) + abs(i) * 9 for i in range(-k, k + 1)])
+    return np.minimum.reduce([np.roll(e, i) + abs(i) * 4.5 for i in range(-k, k + 1)])
 
 def kern(a, b, want, least, strength=.62, deep=250):
     """How much closer b should stand to a. want is the white between two stems, least the smallest gap."""
